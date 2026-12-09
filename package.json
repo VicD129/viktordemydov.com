@@ -23,6 +23,6 @@
   },
   "homepage": "https://github.com/VicD129/viktordemydov.com#readme",
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.5"
+    "@11ty/eleventy": "^3.1.8"
   }
 }
