@@ -41,6 +41,7 @@ viktordemydov.com/
 ├── manifest.json               # PWA manifest
 ├── sw.js                       # Self-destruct service worker (NOT registered — kill switch only)
 ├── robots.txt                  # SEO directives
+├── _headers                    # Cloudflare Pages security headers (HSTS, CSP, etc.) — see Security headers
 ├── sitemap.liquid              # Sitemap template — /sitemap.xml is generated every build
 │
 ├── _data/
@@ -120,7 +121,7 @@ Key settings:
 - **Includes:** `_includes/`
 - **Template formats:** `html`, `md`, `njk`, `liquid`
 - **Default HTML engine:** Liquid
-- **Pass-through copies:** `fonts/`, `css/`, `img/`, `vid/`, `manifest.json`, `sw.js`, `robots.txt`, `*.png`, `*.ico`, `*.xml`, `*.pdf` (`vid/` serves inline demo videos like the Clockworx Focus extension clip; `*.pdf` serves the root-level `Viktor-Demydov-CV.pdf`)
+- **Pass-through copies:** `fonts/`, `css/`, `img/`, `vid/`, `manifest.json`, `sw.js`, `robots.txt`, `_headers`, `*.png`, `*.ico`, `*.xml`, `*.pdf` (`vid/` serves inline demo videos like the Clockworx Focus extension clip; `*.pdf` serves the root-level `Viktor-Demydov-CV.pdf`)
 - **Watch targets:** `css/` (triggers live reload)
 - **Custom filter:** `fileMtime` — returns a template's source mtime as `YYYY-MM-DD`; used by `sitemap.liquid` for `<lastmod>`
 - **`.eleventyignore`:** excludes `CLAUDE.md`, `README.md`, `docs/`, `cv/`, and the agent-skill install artifacts (`.agents/`, `skills-lock.json` — created by `npx skills add`; without the ignore Eleventy publishes `/.agents/skills/*/SKILL/` as a page) from the build so internal docs and the CV source are neither published as routes nor leaked into the generated sitemap
@@ -672,6 +673,18 @@ The site **must not** serve stale HTML/CSS after a deploy.
   *can* set custom HTTP headers (via a `_headers` file), but the project deliberately
   relies on the query-string `?v=` token as its cache-busting mechanism rather than
   header tuning. Do not reintroduce SW caching as a substitute.
+
+## Security headers (`_headers`)
+
+`_headers` is copied to `_site/` and applied by Cloudflare Pages (the local dev server
+ignores it). It is for **security headers only** — not cache tuning (see Caching).
+
+- **CSP** allows same-origin resources, inline `<script>`/`style` (the starfield and cursor
+  IIFEs need it) and `data:` images (the cursor SVGs). Adding any third-party embed, font,
+  script or remote image requires extending the CSP, or browsers will block it. It also
+  blocks Cloudflare's third-party Web Analytics beacon, backing the footer privacy line.
+- **HSTS** is one year, without `includeSubDomains`, so other subdomains are unaffected.
+- `www` → apex is a Cloudflare Redirect Rule in the dashboard, not in this repo.
 
 ## Build Output (`_site/`)
 
